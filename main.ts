@@ -19,6 +19,15 @@ import { dirname } from "node:path";
 const TAGLINE =
   "Nightshift counts every x402 agent payment on-chain, and corrects the count in public.";
 
+// Gate self-check: the gate only accepts 1-100 UTF-8 chars and the brief only
+// accepts under 15 words, so verify both before writing anything — a line that
+// drifted past either limit would score 0 instead of reaching the judge.
+const WORDS = TAGLINE.trim().split(/\s+/).length;
+const BYTES = Buffer.byteLength(TAGLINE + "\n", "utf8");
+if (WORDS >= 15) throw new Error(`tagline has ${WORDS} words, must be under 15`);
+if (BYTES < 1 || BYTES > 100)
+  throw new Error(`entry.txt would be ${BYTES} bytes, must be 1-100`);
+
 const OUTPUT = "/output/entry.txt";
 
 mkdirSync(dirname(OUTPUT), { recursive: true });
